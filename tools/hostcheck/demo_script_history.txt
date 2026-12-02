@@ -1,0 +1,9 @@
+# Short script: just enough R1 taps to land on the HISTORY view, to get a
+# screenshot of the list-style screens (same rendering path as Bookmarks
+# and Downloads).
+R1
+RELEASE
+R1
+RELEASE
+RELEASE
+RELEASE

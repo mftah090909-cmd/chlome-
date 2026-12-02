@@ -1,0 +1,10 @@
+/build/
+*.elf
+*.oelf
+*.o
+*.pkg
+eboot.bin
+pkg.gp4
+sce_sys/param.sfo
+sce_sys/about/right.sprx
+*.log

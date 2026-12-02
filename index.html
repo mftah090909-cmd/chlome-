@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>CHLOME — Browser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><span class="brand-mark">C</span><span>CHLOME</span></div>
+    <button class="rail-btn active" data-view="home" title="الرئيسية">⌂</button>
+    <button class="rail-btn" data-view="bookmarks" title="المفضلة">☆</button>
+    <button class="rail-btn" data-view="history" title="السجل">◷</button>
+    <button class="rail-btn" data-view="downloads" title="التنزيلات">↓</button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" data-view="settings" title="الإعدادات">⚙</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="tabstrip" id="tabs">
+        <button class="tab active" data-tab="0"><span class="tab-dot"></span> علامة تبويب جديدة</button>
+        <button class="new-tab" id="newTab" aria-label="تبويب جديد">＋</button>
+      </div>
+      <div class="top-actions"><span class="online"><i></i> CHLOME PREVIEW</span><button id="langBtn" class="ghost">AR / EN</button></div>
+    </header>
+
+    <section class="toolbar">
+      <button class="tool" id="back" title="رجوع">‹</button>
+      <button class="tool" id="forward" title="تقدم">›</button>
+      <button class="tool" id="reload" title="تحديث">↻</button>
+      <button class="tool home-tool" id="home" title="الرئيسية">⌂</button>
+      <div class="address-wrap"><span class="secure">⌕</span><input id="address" type="text" placeholder="ابحث في الإنترنت أو اكتب عنوان موقع..." autocomplete="off"><button id="go" class="go-btn">انتقال</button></div>
+      <button class="tool" id="bookmark" title="إضافة للمفضلة">☆</button>
+      <button class="tool" id="menu" title="القائمة">⋯</button>
+    </section>
+
+    <section class="content" id="content">
+      <div class="hero">
+        <div class="hero-copy"><div class="eyebrow"><span></span> YOUR WEB, YOUR WAY</div><h1>اكتشف الإنترنت<br><em>بطريقتك.</em></h1><p>تجربة تصفح أنيقة، سريعة، ومصممة لتكون مريحة على شاشة التلفزيون.</p></div>
+        <div class="hero-art"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="browser-card"><div class="browser-dots"><i></i><i></i><i></i></div><div class="browser-lines"><b></b><b></b><b></b></div><div class="browser-glow">C</div></div></div>
+      </div>
+      <div class="search-panel">
+        <div class="search-title">ابدأ البحث</div>
+        <div class="search-row"><input id="quickSearch" placeholder="ما الذي تريد العثور عليه؟"><select id="engine"><option value="google">Google</option><option value="duck">DuckDuckGo</option><option value="bing">Bing</option></select><button id="quickGo">بحث <span>↗</span></button></div>
+      </div>
+      <div class="section-head"><div><span class="eyebrow">QUICK ACCESS</span><h2>مواقعك المفضلة</h2></div><span class="subtle">وصول سريع</span></div>
+      <div class="shortcuts" id="shortcuts">
+        <a class="shortcut" href="https://www.google.com" data-name="Google"><span class="shortcut-icon google">G</span><b>Google</b><small>بحث الويب</small></a>
+        <a class="shortcut" href="https://www.youtube.com" data-name="YouTube"><span class="shortcut-icon youtube">▶</span><b>YouTube</b><small>فيديو ومحتوى</small></a>
+        <a class="shortcut" href="https://www.wikipedia.org" data-name="Wikipedia"><span class="shortcut-icon wiki">W</span><b>Wikipedia</b><small>المعرفة</small></a>
+        <a class="shortcut" href="https://www.twitch.tv" data-name="Twitch"><span class="shortcut-icon twitch">▰</span><b>Twitch</b><small>بث مباشر</small></a>
+        <a class="shortcut" href="https://github.com" data-name="GitHub"><span class="shortcut-icon github">⌘</span><b>GitHub</b><small>المشاريع</small></a>
+      </div>
+      <div class="notice"><span>ⓘ</span><div><b>ملاحظة حول نسخة المعاينة</b><p>هذه واجهة تجريبية. فتح المواقع يتم خارج هذه المعاينة حالياً؛ محرك تصفح PS4 الأصلي ما زال قيد التطوير.</p></div></div>
+    </section>
+    <footer><span>CHLOME <b>PRO</b></span><span>Built for the big screen · Prototype 2.0</span><span id="clock">--:--</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
