@@ -2,6 +2,8 @@
 
 هذه النسخة تركز على المشكلة الأساسية في النسخة السابقة: إنتاج حزمة OpenOrbis صحيحة وتطبيق native لا يغلق فور التشغيل قبل إضافة محرك متصفح. التطبيق الحالي يعرض واجهة CHLOME native باستخدام framebuffer برمجي، ويقرأ DualShock 4، ويحفظ السجل والمفضلة محلياً. ما زال **ليس WebKit أو Chromium مضمناً**، ولا ينفذ HTML/CSS/JavaScript الكامل أو HTTPS داخل CHLOME.
 
+تم تدقيق مرشح حقيقي هو [OrbisWeb](https://github.com/iHaiDeeZ/OrbisWeb): يحتوي المصدر على WebKit/WPE وpatches واعتماديات PS4، وتوجد له حزمة Release معلنة بحجم يقارب 660MB. هذا المرشح **لم يُدمج في CHLOME ولم يُبنَ في بيئة هذه الجلسة ولم يُختبر على PS4 أو Firmware 11.02**؛ لذلك لا نعدّ حجمه أو README الخاص به دليلاً على اكتمال CHLOME. التفاصيل والاختبار الفعلي موجودان في [`ORBisWEB-AUDIT-AR.md`](ORBisWEB-AUDIT-AR.md).
+
 وثيقة متطلبات المستخدم الكاملة ومعايير قبول المتصفح موجودة في [`USER-REQUIREMENTS-AR.md`](USER-REQUIREMENTS-AR.md)، وملف التسليم الرئيسي يربطها بخطة التطوير في [`CLAUDE-HANDOFF.md`](CLAUDE-HANDOFF.md).
 
 ## ما تم إصلاحه
@@ -75,5 +77,7 @@ make CC=clang CXX=clang++ LD=ld.lld
 لا توجد حالياً مكتبة TLS مدمجة، ولا محرك layout/CSS/JavaScript، ولا تنزيل ملفات حقيقي. جالب HTTP ووضع القراءة النصية موجودان ككود محدود، لكن معظم المواقع الحالية تستخدم HTTPS. زر تفويض متصفح النظام موجود في الكود لكنه غير مثبت على جهاز فعلي، وهو تفويض إلى تطبيق Sony وليس دمج WebKit داخل CHLOME.
 
 OpenOrbis نفسه لا يوفر محرك متصفح PS4 قابلاً لإعادة التوزيع. توثيق OpenOrbis الرسمي يحدد أن الحزمة تحتاج `icon0.png` و`param.sfo` و`eboot.bin`، ويوضح أن ملفات التطبيق الإضافية يجب إدراجها في الصورة. راجع [Building Homebrew](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/blob/master/docs/MD/Building%20Homebrew.md) و[OpenOrbis v0.5.4](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/tag/v0.5.4). للمقارنة، يستخدم قالب [Kravickas/PS4-apps](https://github.com/Kravickas/PS4-apps) نفس سلسلة OpenOrbis و`create-fself` و`PkgTool.Core`.
+
+لا يجوز تكبير PKG بملفات حشو للوصول إلى 300MB. الحجم المستهدف يجب أن يأتي من WebKit/JavaScriptCore وTLS وMesa ووسائط وخطوط واعتماديات مبنية فعلياً، مع اختبار تشغيلها. OrbisWeb يثبت أن هذا المسار ممكن من حيث وجود مصدر ومخطط بناء، لكنه لا يغني عن إعادة البناء والربط والتغليف والاختبار داخل هوية CHLOME.
 
 الملفات الأصلية للمشروع مرخصة MIT. لا تُضمّن هذه النسخة ملفات Sony الخاصة أو مفاتيح توقيع أو محرك متصفح مملوكاً.
