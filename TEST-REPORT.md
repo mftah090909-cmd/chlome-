@@ -77,3 +77,16 @@ make build/chlom.elf CC=clang CXX=clang++ LD=ld.lld
 ## المرجع التقني
 
 توثيق OpenOrbis الرسمي يحدد الملفات الأساسية للحزمة (`sce_sys/icon0.png`, `sce_sys/param.sfo`, `eboot.bin`) ويشرح أن الملفات الإضافية المستخدمة من التطبيق يجب تضمينها في الصورة: [Building Homebrew](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/blob/master/docs/MD/Building%20Homebrew.md). تمت مقارنة Makefile مع [Kravickas/PS4-apps](https://github.com/Kravickas/PS4-apps) وقوالب عينات OpenOrbis المحلية.
+
+## تحقق GitHub Actions الفعلي — run 46893388723
+
+- Commit الذي بُني: `db981df31908c8c6e0a47ac84f86ff6bac0e0326`.
+- النتيجة: **success**.
+- نجح job `hostcheck` ثم job `build` على `ubuntu-22.04`.
+- نجحت خطوات تنزيل OpenOrbis v0.5.4، staging لـ `right.sprx`، cross-build، FSELF، `param.sfo`، GP4، PKG، وفحوصات المسارات.
+- Artifact: `CHLOME-PS4-Package`، Artifact ID `15610731825`، الحجم `6745274` بايت.
+- PKG الناتج: `IV0000-CHLM00001_00-CHLOMEBROWSER001.pkg`، حجمه `6619136` بايت.
+- `eboot.bin` الناتج حجمه `733232` بايت، و`build/chlom.elf` و`build/chlom.oelf` موجودان في artifact.
+- GP4 الناتج يحتوي Content ID الصحيح ومسارات `eboot.bin` و`sce_sys/param.sfo` و`sce_sys/icon0.png` و`sce_sys/about/right.sprx`.
+
+هذا النجاح يثبت أن مسار البناء والتغليف على runner x86-64 يعمل. لا يثبت تثبيت PKG أو تشغيله على PS4 فعلي.
