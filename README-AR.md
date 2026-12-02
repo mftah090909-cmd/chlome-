@@ -2,6 +2,8 @@
 
 هذه النسخة تركز على المشكلة الأساسية في النسخة السابقة: إنتاج حزمة OpenOrbis صحيحة وتطبيق native لا يغلق فور التشغيل قبل إضافة محرك متصفح. التطبيق الحالي يعرض واجهة CHLOME native باستخدام framebuffer برمجي، ويقرأ DualShock 4، ويحفظ السجل والمفضلة محلياً. ما زال **ليس WebKit أو Chromium مضمناً**، ولا ينفذ HTML/CSS/JavaScript الكامل أو HTTPS داخل CHLOME.
 
+وثيقة متطلبات المستخدم الكاملة ومعايير قبول المتصفح موجودة في [`USER-REQUIREMENTS-AR.md`](USER-REQUIREMENTS-AR.md)، وملف التسليم الرئيسي يربطها بخطة التطوير في [`CLAUDE-HANDOFF.md`](CLAUDE-HANDOFF.md).
+
 ## ما تم إصلاحه
 
 - إصلاح مسار Makefile ليتبع عينات OpenOrbis v0.5.4 في `create-fself` و`PkgTool.Core` و`create-gp4`.

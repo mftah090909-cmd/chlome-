@@ -72,3 +72,13 @@ Implement in priority order:
 
 ## First task
 Start by auditing the existing source and Makefile. Fix build issues first. Then create a small, visibly working native PS4 shell before attempting the browser engine. Do not spend time polishing the HTML mockup while the PS4 app remains nonfunctional.
+
+## User acceptance brief incorporated on 2026-12-02
+
+The complete Arabic acceptance brief is maintained in `USER-REQUIREMENTS-AR.md`. It requires a stable installable native shell first, including validated `PARAM.SFO`, Title ID, Content ID, GP4, FSELF/EBOOT, resource paths, DualShock 4 navigation, clean exit, and boot diagnostics. It explicitly requires physical-PS4 test results to be separated from host and GitHub Actions results.
+
+The final product target is a real browser with a real HTML5 engine, CSS, JavaScript, TLS/HTTPS, certificates, Google/search, known sites, address bar, navigation, history, bookmarks, optional tabs and downloads, and controller-first TV UI. These are acceptance requirements, not claims about the current build.
+
+No engine may be called WebKit, Chromium, or WPE WebKit unless its source and dependencies are actually built for the target, linked into CHLOME, packaged, launched, and tested on a real PS4. Sony's proprietary system browser is not redistributable and a system-browser handoff is not an embedded engine. If no legally redistributable and technically buildable engine is available, the blocker must remain documented rather than hidden behind a fake renderer or an iframe.
+
+The project must not be declared a complete browser until the engine, TLS, and physical-console tests pass. Until then the accurate product name is `CHLOME Native Shell / Browser Engine Pending`.
