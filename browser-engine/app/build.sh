@@ -5,7 +5,7 @@
 # pack-webkit.sh. Output: out/CHLOME-vXX.YY.pkg (title CHLM00001, shown as CHLOME); upload from Windows (Git Bash):
 #   ~/ps4-kit/scripts/upload.sh out/CHLOME-vXX.YY.pkg <console-ip>
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+source "$WISP/scripts/env.sh"
 VERSION="${WISP_VERSION:-00.00}"
 HERE="$WISP/app"
 B="$WB/build/app"
