@@ -1,8 +1,10 @@
 # CHLOME — نسخة تثبيت وتشغيل أولية لـ PS4
 
-هذه النسخة تركز على المشكلة الأساسية في النسخة السابقة: إنتاج حزمة OpenOrbis صحيحة وتطبيق native لا يغلق فور التشغيل قبل إضافة محرك متصفح. التطبيق الحالي يعرض واجهة CHLOME native باستخدام framebuffer برمجي، ويقرأ DualShock 4، ويحفظ السجل والمفضلة محلياً. ما زال **ليس WebKit أو Chromium مضمناً**، ولا ينفذ HTML/CSS/JavaScript الكامل أو HTTPS داخل CHLOME.
+هذه النسخة تحتوي الآن على مصدر محرك متصفح حقيقي مشتق من OrbisWeb/WPE WebKit داخل `browser-engine/`. أما جذر المشروع القديم فما زال يحتوي Native Shell المستقر كمسار منفصل. محرك CHLOME المشتق يضم WebKit/JavaScriptCore واعتماديات TLS وMesa ووسائط، لكنه لم يُبنَ في هذه البيئة ولم يُختبر على PS4 فعلياً بعد.
 
 تم تدقيق مرشح حقيقي هو [OrbisWeb](https://github.com/iHaiDeeZ/OrbisWeb): يحتوي المصدر على WebKit/WPE وpatches واعتماديات PS4، وتوجد له حزمة Release معلنة بحجم يقارب 660MB. هذا المرشح **لم يُدمج في CHLOME ولم يُبنَ في بيئة هذه الجلسة ولم يُختبر على PS4 أو Firmware 11.02**؛ لذلك لا نعدّ حجمه أو README الخاص به دليلاً على اكتمال CHLOME. التفاصيل والاختبار الفعلي موجودان في [`ORBisWEB-AUDIT-AR.md`](ORBisWEB-AUDIT-AR.md).
+
+تم الآن نسخ المصدر المرخص إلى [`browser-engine/`](browser-engine/) وإعادة تسمية هوية البناء إلى CHLOME: `CHLM00001` و`IV0000-CHLM00001_00-CHLOMEBROWSER001` ومسار بيانات `/data/CHLOME`. التفاصيل وأوامر البناء في [`browser-engine/CHLOME-PORT-AR.md`](browser-engine/CHLOME-PORT-AR.md). هذا دمج مصدر حقيقي، وليس دليلاً على نجاح البناء أو ضمان التوافق قبل تشغيل سلسلة البناء واختبار الجهاز.
 
 وثيقة متطلبات المستخدم الكاملة ومعايير قبول المتصفح موجودة في [`USER-REQUIREMENTS-AR.md`](USER-REQUIREMENTS-AR.md)، وملف التسليم الرئيسي يربطها بخطة التطوير في [`CLAUDE-HANDOFF.md`](CLAUDE-HANDOFF.md).
 
