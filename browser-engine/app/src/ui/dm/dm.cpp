@@ -44,15 +44,15 @@ constexpr const char *ARIA2_DIR = WISP_DATA "/aria2";
 constexpr const char *SESSION_FILE = WISP_DATA "/aria2/session.txt";
 constexpr const char *HISTORY_FILE = WISP_DATA "/aria2/history.tsv";
 
-// the dark theme (the browser's)
-const Color BG = rgb(0x1f2023);
-const Color ROW = rgb(0x2b2c30);
-const Color ROW_ON = rgb(0x3a3b40);
-const Color TEXT = rgb(0xe8eaed);
-const Color DIM = rgb(0x9aa0a6);
-const Color ACCENT = rgb(0x8ab4f8);
-const Color HOVER = rgb(0x45464c);
-const Color GOOD = rgb(0x81c995);
+// CHLOME's dark glass theme (kept local so the download page has no new dependency).
+const Color BG = rgb(0x111722);
+const Color ROW = rgb(0x1b2432);
+const Color ROW_ON = rgb(0x26354a);
+const Color TEXT = rgb(0xf2f6fc);
+const Color DIM = rgb(0x9baabd);
+const Color ACCENT = rgb(0x63d9e8);
+const Color HOVER = rgb(0x344b63);
+const Color GOOD = rgb(0x79d6a3);
 const Color BAD = rgb(0xf28b82);
 const Color WARN = rgb(0xfdd663);
 
@@ -462,7 +462,9 @@ void *engine_main(void *)
         engine_failed = true;
         return nullptr;
     }
-    const int split = std::clamp(wisp_setting_int("dm_connections", 8), 1, 16);
+    // Twelve streams is a useful default on fast links while remaining conservative for PS4.
+    // Servers that do not advertise byte ranges naturally fall back to one stream.
+    const int split = std::clamp(wisp_setting_int("dm_connections", 12), 1, 16);
     aria2::KeyVals options = {
         { "dir", WISP_DOWNLOADS },
         { "no-conf", "true" },                  // (no $HOME/.aria2/aria2.conf: HOME is the browser's profile)
@@ -472,7 +474,7 @@ void *engine_main(void *)
         { "max-concurrent-downloads", std::to_string(std::clamp(wisp_setting_int("dm_parallel", 3), 1, 8)) },
         { "split", std::to_string(split) },
         { "max-connection-per-server", std::to_string(split) },
-        { "min-split-size", "1M" },
+        { "min-split-size", "2M" },
         { "user-agent", H.user_agent },
         { "ca-certificate", WISP_APP "/wisp/cacert.pem" },
         { "check-certificate", "true" },

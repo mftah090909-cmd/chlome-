@@ -82,15 +82,18 @@ constexpr int MENU_X = W - 70;
 constexpr int EXT_BUTTON = 48;     // an extension's toolbar button
 constexpr int STORE_W = 216;       // "Add to CHLOME" on a store's page
 
-// the dark theme
-const Color BG = rgb(0x1f2023);
-const Color TAB_IDLE = rgb(0x2b2c30);
-const Color TAB_ACTIVE = rgb(0x3a3b40);
-const Color FIELD = rgb(0x121316);
-const Color TEXT = rgb(0xe8eaed);
-const Color DIM = rgb(0x9aa0a6);
-const Color ACCENT = rgb(0x8ab4f8);
-const Color HOVER = rgb(0x45464c);
+// CHLOME's dark glass theme: a cool navy base with a restrained cyan accent.
+// Keep these as plain Canvas colours: the PS4 UI has no dependency on a desktop theme library.
+const Color BG = rgb(0x111722);
+const Color TAB_IDLE = rgb(0x1b2432);
+const Color TAB_ACTIVE = rgb(0x26354a);
+const Color FIELD = rgb(0x0b111b);
+const Color TEXT = rgb(0xf2f6fc);
+const Color DIM = rgb(0x9baabd);
+const Color ACCENT = rgb(0x63d9e8);
+const Color HOVER = rgb(0x344b63);
+const Color BORDER = rgb(0x3a526b);
+const Color GOOD = rgb(0x79d6a3);
 
 const char *const HOME_DEFAULT = "https://www.google.com";
 
@@ -3391,6 +3394,7 @@ void draw_toolbar(int hover)
 {
     Canvas c(W, TOOLBAR_H);
     c.fill_rect(0, 0, W, TOOLBAR_H, BG);
+    c.fill_rect(0, 0, W, 3, ACCENT);
     // tabs
     const int n = static_cast<int>(S.tabs.size());
     const int tab_w = tab_width(n);
@@ -3398,6 +3402,8 @@ void draw_toolbar(int hover)
         const int x = 12 + i * tab_w;
         const bool on = i == S.active;
         c.fill_round_rect(x, 6, tab_w - 6, TAB_H - 6 + (on ? 8 : 0), 10, on ? TAB_ACTIVE : (hover == 100 + i ? HOVER : TAB_IDLE));
+        if (on)
+            c.fill_round_rect(x + 12, TAB_H - 4, tab_w - 30, 3, 2, ACCENT);
         std::string title = S.tabs[i].title.empty() ? S.tabs[i].uri : S.tabs[i].title;
         if (title.empty())
             title = "New tab";
@@ -3434,6 +3440,7 @@ void draw_toolbar(int hover)
     }
     draw_meter(c);
     c.fill_rect(0, TAB_H, W, TOOLBAR_H - TAB_H, TAB_ACTIVE);
+    c.fill_rect(0, TAB_H, W, 1, BORDER);
     const Tab *tab = active_tab();
     const int cy = TAB_H + (TOOLBAR_H - TAB_H) / 2;
     const bool can_back = tab && webkit_web_view_can_go_back(tab->view);
@@ -3480,19 +3487,25 @@ void draw_toolbar(int hover)
         if (!S.edit_all)
             c.fill_rect(tx + c.text_width(text.substr(start, caret - start), 22), cy - 15, 2, 30, TEXT);
     } else {
-        c.fill_round_rect(ADDRESS_X, cy - 24, aw, 48, 24, hover == 4 ? HOVER : FIELD);
+        c.fill_round_rect(ADDRESS_X, cy - 24, aw, 48, 24, BORDER);
+        c.fill_round_rect(ADDRESS_X + 2, cy - 22, aw - 4, 44, 22, hover == 4 ? HOVER : FIELD);
         std::string address = tab ? tab->uri : "";
         const bool secure = address.rfind("https://", 0) == 0;
         if (address.empty())
             c.text(ADDRESS_X + 28, cy + 8, "Search or type an address (Triangle)", 22, DIM);
         else {
-            if (secure)
-                c.fill_circle(ADDRESS_X + 30, cy, 6, rgb(0x81c995));
+            c.fill_circle(ADDRESS_X + 30, cy, 7, secure ? GOOD : DIM);
+            if (secure) {
+                c.fill_rect(ADDRESS_X + 27, cy - 1, 6, 8, FIELD);
+                c.fill_round_rect(ADDRESS_X + 28, cy - 7, 4, 7, 2, FIELD);
+            }
             c.text(ADDRESS_X + (secure ? 48 : 28), cy + 8, address, 22, TEXT, Weight::Regular, aw - 80);
         }
     }
     if (tab && tab->loading && tab->progress > 0 && tab->progress < 1)
         c.fill_rect(ADDRESS_X + 20, cy + 20, static_cast<int>((aw - 40) * tab->progress), 3, ACCENT);
+    else if (tab && tab->loading)
+        c.fill_rect(ADDRESS_X + 20, cy + 20, aw - 40, 3, ACCENT);
     // "Add to Wisp" on a store's page, then the extensions' buttons with their badges
     int ex = ext_x0();
     if (!S.store_crx.empty()) {

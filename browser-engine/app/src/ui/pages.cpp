@@ -165,16 +165,16 @@ std::string page_html(const char *page, const std::string &title, const std::str
     std::string html = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8"><title>)HTML" + esc(title) + R"HTML(</title>
 <style>
 :root { color-scheme: dark; }
-body { margin: 0; background: #202124; color: #e8eaed; font: 22px/1.45 Roboto, "Liberation Sans", sans-serif; }
+body { margin: 0; background: #111722; color: #f2f6fc; font: 22px/1.45 Roboto, "Liberation Sans", sans-serif; }
 main { max-width: 1240px; margin: 0 auto; padding: 28px 48px 80px; }
 nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
-nav .tab { padding: 10px 24px; border-radius: 24px; background: #2b2c30; color: #e8eaed; }
-nav .tab.on { background: #8ab4f8; color: #0b1a33; font-weight: bold; }
+nav .tab { padding: 10px 24px; border-radius: 24px; background: #1b2432; color: #f2f6fc; border: 1px solid #3a526b; }
+nav .tab.on { background: #63d9e8; color: #07131d; font-weight: bold; }
 h1 { font-size: 46px; margin: 6px 0 18px; }
 h2 { font-size: 19px; letter-spacing: .08em; text-transform: uppercase; color: #9aa0a6; margin: 34px 0 12px; }
-a { color: #8ab4f8; text-decoration: none; }
+a { color: #63d9e8; text-decoration: none; }
 a:hover, a:focus { text-decoration: underline; }
-.card { background: #2b2c30; border-radius: 18px; padding: 8px 30px; }
+.card { background: #1b2432; border: 1px solid #3a526b; border-radius: 18px; padding: 8px 30px; }
 .row { display: flex; align-items: center; gap: 22px; padding: 16px 0; border-bottom: 1px solid #3c4043; }
 .row:last-child { border-bottom: 0; }
 .what { flex: 1; min-width: 0; }
@@ -182,12 +182,12 @@ a:hover, a:focus { text-decoration: underline; }
 .desc, .dim { color: #9aa0a6; font-size: 18px; }
 .when { color: #fdd663; font-size: 16px; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 640px; }
-.btn { display: inline-block; padding: 9px 20px; border-radius: 22px; background: #3c4043; color: #e8eaed; font-size: 19px; border: 0; font-family: inherit; }
-.btn.on { background: #8ab4f8; color: #0b1a33; font-weight: bold; }
+.btn { display: inline-block; padding: 9px 20px; border-radius: 22px; background: #344b63; color: #f2f6fc; font-size: 19px; border: 0; font-family: inherit; }
+.btn.on { background: #63d9e8; color: #07131d; font-weight: bold; }
 .btn.danger { background: #5c2b29; color: #f28b82; }
 .btn.off { opacity: .45; }
 a.btn:hover, a.btn:focus, button.btn:hover { text-decoration: none; outline: 3px solid #8ab4f8; }
-input[type=text], input[type=search], input[type=url] { font: inherit; font-size: 20px; padding: 9px 16px; border-radius: 12px; border: 1px solid #5f6368; background: #202124; color: #e8eaed; width: 460px; max-width: 100%; }
+input[type=text], input[type=search], input[type=url] { font: inherit; font-size: 20px; padding: 9px 16px; border-radius: 12px; border: 1px solid #3a526b; background: #0b111b; color: #f2f6fc; width: 460px; max-width: 100%; }
 form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0; }
 .notice { background: #283a2b; color: #a8dab5; border-radius: 14px; padding: 14px 24px; margin-bottom: 18px; }
 .notice.warn { background: #3e3420; color: #fdd663; }
@@ -324,7 +324,7 @@ const std::vector<Entry> &entries()
 
         {"Downloads", "download_manager", "Download manager", "aria2: up to 16 connections a file, resumes, torrents. Off: WebKit's own downloader",
          Kind::Toggle, "1", {}, Applies::Restart},
-        {"Downloads", "dm_connections", "Connections a file", "", Kind::Choice, "8", {{"1", "1"}, {"4", "4"}, {"8", "8"}, {"16", "16"}}, Applies::Restart},
+        {"Downloads", "dm_connections", "Connections a file", "More connections can help range-enabled servers; some servers use one", Kind::Choice, "12", {{"1", "1"}, {"4", "4"}, {"8", "8"}, {"12", "12"}, {"16", "16"}}, Applies::Restart},
         {"Downloads", "dm_parallel", "Files at once", "", Kind::Choice, "3", {{"1", "1"}, {"2", "2"}, {"3", "3"}, {"5", "5"}}, Applies::Restart},
         {"Downloads", "dm_seed_minutes", "Seed finished torrents", "", Kind::Choice, "0", {{"0", "No"}, {"10", "10 min"}, {"30", "30 min"}, {"60", "1 hour"}}, Applies::Restart},
         {"Downloads", "upload_server", "Files from a PC", "A page at http://<this PS4>:8090 for a computer on your network: send files into Downloads, or take them",
