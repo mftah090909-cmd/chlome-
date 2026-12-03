@@ -22,7 +22,10 @@
 # class that came from malloc; Jaguar splits 256-bit operations in two anyway). Applied when a build
 # folder is configured, and to an existing one whose cached flags differ (then everything rebuilds).
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 SRC="$WISP_SRC/WebKit"
 # JavaScriptCore's JIT (v00.27 on, the web process's build): Baseline and DFG, the regular expression
 # and CSS selector JITs with them.

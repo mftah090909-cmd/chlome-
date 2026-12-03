@@ -5,10 +5,11 @@
 # ~/wisp is a space-free link to E:\PS4 Projects\Wisp (made by scripts/setup-tree.sh); the build tree
 # is ~/wisp-build (never on the Windows drive: much faster, and flags break on the space).
 
-source "$HOME/ps4-kit/toolchain/env.sh"
+PS4_KIT_ROOT="${PS4_KIT_DIR:-$HOME/ps4-kit}"
+source "$PS4_KIT_ROOT/toolchain/env.sh"
 
-export WISP="${WISP:-$HOME/wisp}"
-export WB="${WB:-$HOME/wisp-build}"
+export WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WB="${WB:-$HOME/chlome-browser-build}"
 export WISP_SYSROOT="${WISP_SYSROOT:-$WB/sysroot}"   # our dependencies install here (static)
 export WISP_SRC="$WB/src"
 export WISP_DEPS_BUILD="$WB/build/deps"

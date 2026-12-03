@@ -10,7 +10,10 @@
 # collection), github.com/googlefonts/noto-emoji (2D/fonts/NotoColorEmoji.ttf, PNG glyphs: FreeType is
 # built with PNG).
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 OUT="$WB/fonts/noto"
 mkdir -p "$OUT"
 NOTO=https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts

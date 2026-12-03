@@ -1,12 +1,21 @@
 # Wisp's CMake toolchain: the kit's, plus our dependency sysroot (~/wisp-build/sysroot) and the
 # configure-time poison library ahead of libc (scripts/env.sh). The _INIT variables, not -D flags:
 # a -DCMAKE_C_FLAGS on the command line replaces the toolchain's target flags instead of adding to them.
-include($ENV{HOME}/ps4-kit/toolchain/ps4-kit-toolchain.cmake)
+if (DEFINED ENV{PS4_KIT_DIR} AND NOT "$ENV{PS4_KIT_DIR}" STREQUAL "")
+    set(PS4_KIT_ROOT "$ENV{PS4_KIT_DIR}")
+else ()
+    set(PS4_KIT_ROOT "$ENV{HOME}/ps4-kit")
+endif ()
+include("${PS4_KIT_ROOT}/toolchain/ps4-kit-toolchain.cmake")
 
 if (DEFINED ENV{WISP_SYSROOT})
     set(WISP_SYSROOT $ENV{WISP_SYSROOT})
 else ()
-    set(WISP_SYSROOT $ENV{HOME}/wisp-build/sysroot)
+    if (DEFINED ENV{WB} AND NOT "$ENV{WB}" STREQUAL "")
+        set(WISP_SYSROOT "$ENV{WB}/sysroot")
+    else ()
+        set(WISP_SYSROOT "$ENV{HOME}/chlome-browser-build/sysroot")
+    endif ()
 endif ()
 
 # C as generic Unix (scripts/env.sh): clang's FreeBSD target defines __FreeBSD__, musl's headers are not FreeBSD's.
@@ -21,7 +30,7 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS_INIT " -L${WISP_SYSROOT}/lib -L${PS4_SYSROO
 list(PREPEND CMAKE_FIND_ROOT_PATH ${WISP_SYSROOT})
 # GStreamer and FFmpeg 8 (scripts/build-media.sh: WebKit's media, Wisp Player): a find root too, after the
 # sysroots (the kit's mode finds libraries and headers only under a root)
-if (EXISTS $ENV{HOME}/wisp-build/media/lib)
-    list(APPEND CMAKE_FIND_ROOT_PATH $ENV{HOME}/wisp-build/media)
+if (DEFINED ENV{WB} AND EXISTS "$ENV{WB}/media/lib")
+    list(APPEND CMAKE_FIND_ROOT_PATH "$ENV{WB}/media")
 endif ()
 list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES WISP_SYSROOT WISP_NO_POISON)

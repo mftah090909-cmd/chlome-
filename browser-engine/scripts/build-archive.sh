@@ -59,7 +59,10 @@
 #  - RAR (4 and 5) and 7z encryption: unsupported (archive_entry_is_encrypted tells); zip's
 #    traditional and WinZip AES ones: archive_read_add_passphrase / _set_passphrase_callback.
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 
 PREFIX="$WB/archive"
 HPREFIX="$WB/host-archive"

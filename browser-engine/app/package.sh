@@ -14,7 +14,9 @@
 # /app0/fonts/                 the toolbar's font (Roboto: the canvas's fallback when the PS4's
 #                              /preinst fonts are not readable)
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 VERSION="${1:?version XX.YY}"
 HERE="$WISP/app"
 B="$WB/build/app"
@@ -56,7 +58,7 @@ if [ "${WISP_WITH_UNRAR:-0}" = 1 ] && [ -f "$WB/unrar/share/license.txt" ]; then
     cp "$WB/unrar/share/license.txt" "$STAGE/wisp/licenses/unrar.txt"
 fi
 
-PKG="$(NO_RIGHT_SPRX=1 bash "$HOME/ps4-kit/scripts/make-pkg.sh" "$STAGE" CHLM00001 "CHLOME" "$VERSION" CHLOMEBROWSER001 "$B/pkg" | tail -1)"
+PKG="$(NO_RIGHT_SPRX=1 bash "$PS4_KIT_ROOT/scripts/make-pkg.sh" "$STAGE" CHLM00001 "CHLOME" "$VERSION" CHLOMEBROWSER001 "$B/pkg" | tail -1)"
 NAME="CHLOME-v$VERSION.pkg"
 cp "$PKG" "$OUT/$NAME"
 # symbols of every packaged build (crash logs are symbolized against the exact binaries)

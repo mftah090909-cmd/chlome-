@@ -9,7 +9,10 @@
 # Wisp's own: EGL and the Gallium DRI library as static libraries (exported to patches/mesa/).
 # Output: ~/wisp-build/build/mesa, the libraries listed in .wisp-libs (the web process links them all).
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 SRC="$WISP_SRC/mesa"
 B="$WB/build/mesa"
 CROSS="$PSB/mesa-ps4-cross.ini"

@@ -20,7 +20,10 @@
 # WISP_MEDIA, WISP_MEDIA_BUILD, WISP_MEDIA_LOGTAG: another prefix, build folder and log name (a
 # second, side-by-side build; the sources are shared).
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 MEDIA="${WISP_MEDIA:-$WB/media}"
 S="$WISP_SRC"; B="${WISP_MEDIA_BUILD:-$WB/build/media}"; L="$WISP_LOGS"; LOGTAG="${WISP_MEDIA_LOGTAG:-media}"
 JOBS="${WISP_MEDIA_JOBS:-6}"

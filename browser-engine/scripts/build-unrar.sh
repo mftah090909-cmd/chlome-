@@ -20,7 +20,10 @@
 # Out: ~/wisp-build/unrar/{lib/libunrar.a,include/unrar/dll.hpp,share/license.txt} (PS4),
 #      ~/wisp-build/host-unrar/... (the PC's, for the PC test with clang++ -stdlib=libc++).
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 
 VER=7.3.2
 TARBALL=unrarsrc-$VER.tar.gz

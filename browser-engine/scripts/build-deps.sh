@@ -8,7 +8,10 @@
 # zlib, libpng and OpenSSL are the kit's (~/ps4kit-build/sysroot). Every configure check links with the
 # poison library ahead of libc (scripts/env.sh), so musl's Linux-only calls are never chosen.
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 S="$WISP_SRC"; B="$WISP_DEPS_BUILD"; L="$WISP_LOGS"
 mkdir -p "$B" "$L"
 CROSS="$WB/wisp-cross.ini"

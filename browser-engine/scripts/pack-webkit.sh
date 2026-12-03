@@ -5,7 +5,10 @@
 # names the objects in the build tree instead of copying ~1 GB of them.
 #   bash ~/wisp/scripts/pack-webkit.sh        (WISP_WEBKIT_JIT=1: the web process's JIT build, build/webkit-jit)
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 if [ "${WISP_WEBKIT_JIT:-0}" = 1 ]; then
     B="${WISP_WEBKIT_DIR:-$WB/build/webkit-jit}"
 else

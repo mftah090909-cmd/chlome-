@@ -7,11 +7,20 @@
 cmake_minimum_required(VERSION 3.20)
 project(wisp C CXX ASM)
 
-set(WB $ENV{HOME}/wisp-build)
+if(DEFINED ENV{WB} AND NOT "$ENV{WB}" STREQUAL "")
+    set(WB "$ENV{WB}")
+else()
+    set(WB "$ENV{HOME}/chlome-browser-build")
+endif()
 # RADV and the kit's presenter from Wisp's Mesa build (the kit's Mesa + Zink + static EGL)
 set(PS4_MESA_BUILD ${WB}/build/mesa CACHE PATH "Wisp's Mesa build")
 set(PS4_MESA_SRC ${WB}/src/mesa CACHE PATH "Wisp's Mesa source")
-include($ENV{HOME}/ps4-kit/ps4-kit.cmake)
+if(DEFINED ENV{PS4_KIT_DIR} AND NOT "$ENV{PS4_KIT_DIR}" STREQUAL "")
+    set(PS4_KIT_ROOT "$ENV{PS4_KIT_DIR}")
+else()
+    set(PS4_KIT_ROOT "$ENV{HOME}/ps4-kit")
+endif()
+include("${PS4_KIT_ROOT}/ps4-kit.cmake")
 
 # The link script (the kit's copy of OpenOrbis's) KEEPs every .data.rel.ro section. Those hold the
 # C++ vtables, and a kept vtable keeps every virtual function of its class: through them, most of

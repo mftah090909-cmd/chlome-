@@ -21,7 +21,10 @@
 # The app links with
 #   PKG_CONFIG_LIBDIR="$WB/aria2/lib/pkgconfig:$PKG_CONFIG_LIBDIR" pkg-config --static --libs libaria2
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 
 VER=1.37.0
 TARBALL=aria2-$VER.tar.xz

@@ -12,7 +12,10 @@
 # No targets: webgpu_dawn. Built for size as WebKit is (scripts/build-webkit.sh): one section per
 # function, -O2, no unwind tables (Dawn and Tint use no C++ exceptions).
 set -euo pipefail
-source "$HOME/wisp/scripts/env.sh"
+# Resolve the source checkout before loading the shared cross-toolchain environment.
+WISP="${WISP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export WISP
+source "$WISP/scripts/env.sh"
 SRC="$WISP_SRC/dawn"
 B="${WISP_DAWN_DIR:-$WB/build/dawn}"
 LOG="$WISP_LOGS/dawn-build.log"
