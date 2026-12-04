@@ -32,7 +32,7 @@ jobs:
           test -f app/CMakeLists.txt
           test -f app/src/ui/browser.cpp
           test -f scripts/build-webkit.sh
-          test -f patches/webkit/0001-PS4-Wisp-the-PS4-as-a-platform-POSIX-Vulkan-from-the.patch
+          test -f patches/webkit/0001-PS4-Wisp-build-system-OS-detection-Skia-expat-target.patch
           test ! -e browser-engine
           grep -F 'CHLOMEBROWSER001' app/package.sh
           grep -F 'CHLM00001' app/package.sh
