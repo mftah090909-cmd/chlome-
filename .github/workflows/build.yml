@@ -1,4 +1,4 @@
-name: Build CHLOME PS4
+name: Build CHLOME 2.0 Full OrbisWeb
 
 on:
   push:
@@ -9,16 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  # Fast, dependency-light check that does NOT need the OpenOrbis toolchain:
-  # compiles src/*.cpp with the system g++ against mock PS4 headers
-  # (tools/hostcheck/), runs the HTML-extractor and persistence unit tests,
-  # and drives the UI with a scripted DualShock4 input sequence, uploading a
-  # screenshot of the result. This catches C++ logic/syntax regressions
-  # even on a day the real toolchain download or PkgTool.Core step is
-  # flaky. It is NOT proof the PS4 build below works — see
-  # tools/hostcheck/README.md and TEST-REPORT.md.
   hostcheck:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,10 +20,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y g++ python3 python3-pil
 
-      - name: Run host-check build, unit tests, and scripted UI smoke test
+      - name: Run source and host checks
         run: bash tools/hostcheck/run.sh
 
-      - name: Upload host-check screenshots and logs
+      - name: Upload host-check screenshots
         uses: actions/upload-artifact@v4
         with:
           name: CHLOME-hostcheck-screenshots
@@ -41,67 +33,122 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  build:
-    runs-on: ubuntu-22.04
+  full-engine:
+    name: Build OrbisWeb WPE WebKit engine and CHLOME PKG
+    runs-on: ubuntu-24.04
     needs: hostcheck
+    timeout-minutes: 360
+    env:
+      PS4_KIT_COMMIT: a4f7bfb54a08f6a217cc7129800b60078052e3ad
+      OPENORBIS_VERSION: v0.5.4
+      PS4_KIT_DIR: /home/runner/ps4-kit
+      PSB: /home/runner/ps4kit-build
+      WISP: ${{ github.workspace }}/browser-engine
+      WB: /home/runner/chlome-browser-build
+      WISP_JOBS: 4
+      WISP_VERSION: 01.00
+
     steps:
-      - name: Checkout
+      - name: Checkout CHLOME
         uses: actions/checkout@v4
 
-      - name: Install host dependencies
+      - name: Install cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y make curl libicu-dev clang lld python3
+          sudo apt-get install -y \
+            autoconf automake bison build-essential cmake curl flex gettext \
+            gperf libglib2.0-dev libicu-dev libjpeg-dev libpng-dev \
+            libtool libxml2-dev meson ninja-build pkg-config python3 \
+            ruby rsync unzip wget xz-utils yasm nasm
+          sudo apt-get install -y clang-21 lld-21 llvm-21 || {
+            curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh
+            chmod +x /tmp/llvm.sh
+            sudo /tmp/llvm.sh 21 all
+          }
 
-      - name: Install OpenOrbis Toolchain v0.5.4 (LLVM 18)
+      - name: Install OpenOrbis base sysroot
         run: |
-          curl -fL --retry 3 \
-            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
-            -o oo-toolchain.tar.gz
+          curl -fL --retry 5 \
+            "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${OPENORBIS_VERSION}/toolchain-llvm-18.tar.gz" \
+            -o /tmp/openorbis.tar.gz
           mkdir -p "$HOME/openorbis"
-          tar -xzf oo-toolchain.tar.gz -C "$HOME/openorbis"
+          tar -xzf /tmp/openorbis.tar.gz -C "$HOME/openorbis"
           OO_ROOT="$(dirname "$(find "$HOME/openorbis" -name link.x -print -quit)")"
           test -n "$OO_ROOT"
-          echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
-          echo "PATH=$OO_ROOT/bin/linux:$PATH" >> "$GITHUB_ENV"
+          echo "OPENORBIS=$OO_ROOT" >> "$GITHUB_ENV"
+          echo "PATH=/usr/lib/llvm-21/bin:$OO_ROOT/bin:$PATH" >> "$GITHUB_ENV"
+          echo "OPENORBIS=$OO_ROOT"
 
-      - name: Stage required package metadata
+      - name: Checkout and patch the exact ps4-kit revision
         run: |
-          mkdir -p sce_sys/about
-          RIGHT="$(find "$OO_PS4_TOOLCHAIN" -name right.sprx -print -quit)"
-          if [ -n "$RIGHT" ]; then
-            cp "$RIGHT" sce_sys/about/right.sprx
-          else
-            echo "::error::right.sprx was not found in the selected toolchain."
-            exit 1
-          fi
-          test -s sce_sys/icon0.png
+          git clone --filter=blob:none https://github.com/iHaiDeeZ/ps4-kit.git "$PS4_KIT_DIR"
+          git -C "$PS4_KIT_DIR" checkout --detach "$PS4_KIT_COMMIT"
+          git -C "$PS4_KIT_DIR" apply "$GITHUB_WORKSPACE/browser-engine/patches/ps4-kit/ps4-kit-wisp.patch"
+          test "$(git -C "$PS4_KIT_DIR" rev-parse HEAD)" = "$PS4_KIT_COMMIT"
+          test -f "$PS4_KIT_DIR/toolchain/env.sh"
 
-      - name: Build native PS4 package
+      - name: Build the PS4 libc++ sysroot from source
         run: |
-          make CC=clang CXX=clang++ LD=ld.lld
-          test -s eboot.bin
-          test -s build/chlom.elf
-          test -s build/chlom.oelf
-          test -s sce_sys/param.sfo
-          test -s pkg.gp4
-          test -s "IV0000-CHLM00001_00-CHLOMEBROWSER001.pkg"
-          file eboot.bin build/chlom.elf build/chlom.oelf
-          grep -F 'IV0000-CHLM00001_00-CHLOMEBROWSER001' pkg.gp4
-          grep -F 'targ_path="sce_sys/param.sfo"' pkg.gp4
-          grep -F 'targ_path="sce_sys/about/right.sprx"' pkg.gp4
-          grep -F 'targ_path="eboot.bin"' pkg.gp4
+          source "$PS4_KIT_DIR/toolchain/env.sh"
+          mkdir -p "$PS4_SYSROOT" "$PSB/src" "$PSB/build" "$PSB/logs"
+          bash "$PS4_KIT_DIR/toolchain/build-libcxx.sh"
+          bash "$PS4_KIT_DIR/toolchain/build-runtime.sh"
+          test -s "$PS4_SYSROOT/lib/libc++.a"
+          test -s "$PS4_SYSROOT/lib/libc++abi.a"
 
-      - name: Upload package and binary
+      - name: Prepare CHLOME cross-build tree
+        run: |
+          export PS4_KIT_DIR="$PS4_KIT_DIR"
+          export OPENORBIS="$OPENORBIS"
+          export PS4_SYSROOT="$PS4_SYSROOT"
+          export PSB="$PSB"
+          export WISP="$WISP"
+          export WB="$WB"
+          bash "$WISP/build-chlome.sh" setup
+
+      - name: Build real cross-compiled dependencies
+        run: |
+          bash "$WISP/build-chlome.sh" deps
+          bash "$WISP/build-chlome.sh" mesa
+          bash "$WISP/build-chlome.sh" media
+          bash "$WISP/scripts/get-noto-fonts.sh"
+
+      - name: Build WPE WebKit and JavaScriptCore
+        run: |
+          bash "$WISP/build-chlome.sh" webkit
+          bash "$WISP/build-chlome.sh" jit
+
+      - name: Link CHLOME processes and create the full PKG
+        run: |
+          bash "$WISP/build-chlome.sh" package
+
+      - name: Verify the package is the real engine build
+        run: |
+          STAGE="$WB/build/app/stage"
+          PKG="$WISP/out/CHLOME-v${WISP_VERSION}.pkg"
+          test -s "$PKG"
+          test -s "$STAGE/eboot.bin"
+          test -s "$STAGE/wisp-web.bin"
+          test -s "$STAGE/wisp-web-gpu.bin"
+          test -s "$STAGE/wisp-net.bin"
+          test -s "$STAGE/wisp/cacert.pem"
+          test -s "$STAGE/wisp/fonts.conf"
+          find "$STAGE/wisp" -name 'icudt*l.dat' -type f -size +1M -print -quit | grep .
+          test -d "$STAGE/wisp/fonts"
+          test -d "$STAGE/wisp/ext"
+          test -d "$STAGE/wisp/adblock"
+          echo "PKG_SIZE_BYTES=$(stat -c %s "$PKG")"
+          sha256sum "$PKG" > "$WISP/out/CHLOME-v${WISP_VERSION}.pkg.sha256"
+          find "$STAGE" -type f -printf '%P %s bytes\n' | sort > "$WISP/out/CHLOME-v${WISP_VERSION}.stage-manifest.txt"
+          grep -E 'wisp-web|wisp-net|icudt|cacert|fonts' "$WISP/out/CHLOME-v${WISP_VERSION}.stage-manifest.txt"
+
+      - name: Upload full CHLOME 2.0 package
         uses: actions/upload-artifact@v4
         with:
-          name: CHLOME-PS4-Package
+          name: CHLOME-2.0-FULL-PS4-BUILD
           path: |
-            *.pkg
-            eboot.bin
-            build/chlom.elf
-            build/chlom.oelf
-            sce_sys/param.sfo
-            pkg.gp4
+            browser-engine/out/CHLOME-v*.pkg
+            browser-engine/out/*.sha256
+            browser-engine/out/*stage-manifest.txt
           if-no-files-found: error
           retention-days: 30
