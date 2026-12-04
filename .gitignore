@@ -1,10 +1,6 @@
-/build/
-*.elf
-*.oelf
-*.o
-*.pkg
-eboot.bin
-pkg.gp4
-sce_sys/param.sfo
-sce_sys/about/right.sprx
-*.log
+# Never in the repository: console logs (browsing history), packages, promo videos (game footage)
+logs/
+out/
+promo/
+__pycache__/
+*.pyc

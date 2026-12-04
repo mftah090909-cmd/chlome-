@@ -1,6 +1,0 @@
-# Lands on Home (default), types nothing, just presses TRIANGLE to exercise
-# the system-browser hand-off path. On host-check this must honestly report
-# "not available" rather than pretend success.
-TRIANGLE
-RELEASE
-RELEASE

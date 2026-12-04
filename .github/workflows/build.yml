@@ -1,4 +1,4 @@
-name: Build CHLOME 2.0 Full OrbisWeb
+name: Build CHLOME from OrbisWeb v1.07
 
 on:
   push:
@@ -9,48 +9,34 @@ permissions:
   contents: read
 
 jobs:
-  hostcheck:
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install host dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ python3 python3-pil
-
-      - name: Run source and host checks
-        run: bash tools/hostcheck/run.sh
-
-      - name: Upload host-check screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: CHLOME-hostcheck-screenshots
-          path: |
-            build/hostcheck/*.png
-            build/hostcheck/*.ppm
-          if-no-files-found: warn
-          retention-days: 30
-
   full-engine:
-    name: Build OrbisWeb WPE WebKit engine and CHLOME PKG
+    name: Build CHLOME WPE WebKit and JavaScriptCore
     runs-on: ubuntu-24.04
-    needs: hostcheck
     timeout-minutes: 360
     env:
       PS4_KIT_COMMIT: a4f7bfb54a08f6a217cc7129800b60078052e3ad
       OPENORBIS_VERSION: v0.5.4
       PS4_KIT_DIR: /home/runner/ps4-kit
       PSB: /home/runner/ps4kit-build
-      WISP: ${{ github.workspace }}/browser-engine
+      WISP: ${{ github.workspace }}
       WB: /home/runner/chlome-browser-build
       WISP_JOBS: 4
       WISP_VERSION: 01.00
 
     steps:
-      - name: Checkout CHLOME
+      - name: Checkout CHLOME source
         uses: actions/checkout@v4
+
+      - name: Verify clean OrbisWeb-derived source tree
+        run: |
+          test -f app/CMakeLists.txt
+          test -f app/src/ui/browser.cpp
+          test -f scripts/build-webkit.sh
+          test -f patches/webkit/0001-PS4-Wisp-the-PS4-as-a-platform-POSIX-Vulkan-from-the.patch
+          test ! -e browser-engine
+          grep -F 'CHLOMEBROWSER001' app/package.sh
+          grep -F 'CHLM00001' app/package.sh
+          bash -n app/build.sh app/package.sh scripts/env.sh scripts/setup-tree.sh
 
       - name: Install cross-build dependencies
         run: |
@@ -59,7 +45,7 @@ jobs:
             autoconf automake bison build-essential cmake curl flex gettext \
             gperf libglib2.0-dev libicu-dev libjpeg-dev libpng-dev \
             libtool libxml2-dev meson ninja-build pkg-config python3 \
-            ruby rsync unzip wget xz-utils yasm nasm
+            ruby unzip wget xz-utils yasm nasm
           sudo apt-get install -y clang-21 lld-21 llvm-21 || {
             curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh
             chmod +x /tmp/llvm.sh
@@ -77,13 +63,12 @@ jobs:
           test -n "$OO_ROOT"
           echo "OPENORBIS=$OO_ROOT" >> "$GITHUB_ENV"
           echo "PATH=/usr/lib/llvm-21/bin:$OO_ROOT/bin:$PATH" >> "$GITHUB_ENV"
-          echo "OPENORBIS=$OO_ROOT"
 
       - name: Checkout and patch the exact ps4-kit revision
         run: |
           git clone --filter=blob:none https://github.com/iHaiDeeZ/ps4-kit.git "$PS4_KIT_DIR"
           git -C "$PS4_KIT_DIR" checkout --detach "$PS4_KIT_COMMIT"
-          git -C "$PS4_KIT_DIR" apply "$GITHUB_WORKSPACE/browser-engine/patches/ps4-kit/ps4-kit-wisp.patch"
+          git -C "$PS4_KIT_DIR" apply "$WISP/patches/ps4-kit/ps4-kit-wisp.patch"
           test "$(git -C "$PS4_KIT_DIR" rev-parse HEAD)" = "$PS4_KIT_COMMIT"
           test -f "$PS4_KIT_DIR/toolchain/env.sh"
 
@@ -96,33 +81,29 @@ jobs:
           test -s "$PS4_SYSROOT/lib/libc++.a"
           test -s "$PS4_SYSROOT/lib/libc++abi.a"
 
-      - name: Prepare CHLOME cross-build tree
+      - name: Prepare OrbisWeb cross-build tree
         run: |
-          export PS4_KIT_DIR="$PS4_KIT_DIR"
-          export OPENORBIS="$OPENORBIS"
-          export PS4_SYSROOT="$PS4_SYSROOT"
-          export PSB="$PSB"
-          export WISP="$WISP"
-          export WB="$WB"
-          bash "$WISP/build-chlome.sh" setup
+          bash scripts/setup-tree.sh
 
       - name: Build real cross-compiled dependencies
         run: |
-          bash "$WISP/build-chlome.sh" deps
-          bash "$WISP/build-chlome.sh" mesa
-          bash "$WISP/build-chlome.sh" media
-          bash "$WISP/scripts/get-noto-fonts.sh"
+          bash scripts/build-deps.sh
+          bash scripts/build-mesa.sh
+          bash scripts/build-media.sh
+          bash scripts/get-noto-fonts.sh
 
       - name: Build WPE WebKit and JavaScriptCore
         run: |
-          bash "$WISP/build-chlome.sh" webkit
-          bash "$WISP/build-chlome.sh" jit
+          bash scripts/build-webkit.sh
+          bash scripts/pack-webkit.sh
+          WISP_WEBKIT_JIT=1 bash scripts/build-webkit.sh
+          WISP_WEBKIT_JIT=1 bash scripts/pack-webkit.sh
 
-      - name: Link CHLOME processes and create the full PKG
+      - name: Link CHLOME processes and create PKG
         run: |
-          bash "$WISP/build-chlome.sh" package
+          bash app/build.sh
 
-      - name: Verify the package is the real engine build
+      - name: Verify full CHLOME engine package
         run: |
           STAGE="$WB/build/app/stage"
           PKG="$WISP/out/CHLOME-v${WISP_VERSION}.pkg"
@@ -142,13 +123,13 @@ jobs:
           find "$STAGE" -type f -printf '%P %s bytes\n' | sort > "$WISP/out/CHLOME-v${WISP_VERSION}.stage-manifest.txt"
           grep -E 'wisp-web|wisp-net|icudt|cacert|fonts' "$WISP/out/CHLOME-v${WISP_VERSION}.stage-manifest.txt"
 
-      - name: Upload full CHLOME 2.0 package
+      - name: Upload only the full engine package
         uses: actions/upload-artifact@v4
         with:
-          name: CHLOME-2.0-FULL-PS4-BUILD
+          name: CHLOME-FULL-ORBisWEB-PS4
           path: |
-            browser-engine/out/CHLOME-v*.pkg
-            browser-engine/out/*.sha256
-            browser-engine/out/*stage-manifest.txt
+            out/CHLOME-v*.pkg
+            out/*.sha256
+            out/*stage-manifest.txt
           if-no-files-found: error
           retention-days: 30
