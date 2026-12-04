@@ -75,6 +75,9 @@ jobs:
       - name: Build the PS4 libc++ sysroot from source
         run: |
           source "$PS4_KIT_DIR/toolchain/env.sh"
+          # The pinned ps4-kit commit stores helper scripts as 0644, while
+          # build-libcxx.sh executes prepare-sysroot.sh directly.
+          chmod +x "$PS4_KIT_DIR"/toolchain/*.sh "$PS4_KIT_DIR"/toolchain/bin/*
           mkdir -p "$PS4_SYSROOT" "$PSB/src" "$PSB/build" "$PSB/logs"
           bash "$PS4_KIT_DIR/toolchain/build-libcxx.sh"
           bash "$PS4_KIT_DIR/toolchain/build-runtime.sh"
