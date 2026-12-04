@@ -5,10 +5,9 @@
 // history, downloads list, settings) rendered to a software framebuffer.
 //
 // What this IS: a native PS4 application shell with real DualShock 4 input
-// handling, a real software renderer, real file-backed persistence, and a
-// real (but HTTP-only, TLS-less) page fetcher with a tag-stripping text/
-// link extractor as the "reader mode" fallback the handoff doc asked for
-// when full engine rendering isn't available.
+// handling, a real software renderer, file-backed persistence, and a direct
+// handoff of entered URLs to the PS4 system browser.  The local HTTP reader
+// remains only as a fallback when that platform handoff is unavailable.
 //
 // What this is NOT: a WebKit/Chromium browser. No HTML layout, CSS,
 // JavaScript, images, or HTTPS are implemented. See BLOCKERS.md for the

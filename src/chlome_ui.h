@@ -192,6 +192,24 @@ class App {
     std::string url = Normalize(input);
     t.url = url;
     t.status = "Loading...";
+
+    // On real PS4 builds the platform browser is the only browser engine
+    // available without redistributing Sony's proprietary WebKit.  Hand the
+    // URL to it first so HTTPS, JavaScript, CSS, media and modern sites are
+    // handled by the actual system browser instead of the deliberately
+    // limited native reader below.  If the firmware/HEN rejects the handoff,
+    // retain the reader as a transparent HTTP fallback.
+#if defined(CHLOME_PS4_BUILD)
+    auto system_result = LaunchSystemBrowser(url);
+    if (system_result == SysBrowserResult::kLaunched) {
+      history_.insert(history_.begin(), HistoryEntry{url, tick_});
+      if (history_.size() > 200) history_.resize(200);
+      store_.SaveHistory(history_);
+      t.status = "Opened in PS4 system browser.";
+      return;
+    }
+#endif
+
     FetchResult r = FetchUrl(url);
     if (!r.ok) {
       t.status = r.error.empty() ? "Failed to load." : r.error;
@@ -211,10 +229,10 @@ class App {
   static std::string Normalize(const std::string& in) {
     if (in.rfind("http://", 0) == 0 || in.rfind("https://", 0) == 0) return in;
     bool looks_like_domain = in.find('.') != std::string::npos && in.find(' ') == std::string::npos;
-    if (looks_like_domain) return "http://" + in;
+    if (looks_like_domain) return "https://" + in;
     std::string q = in;
     for (auto& c : q) if (c == ' ') c = '+';
-    return "http://duckduckgo.com/html/?q=" + q;  // plain-HTTP search endpoint; see BLOCKERS.md re: HTTPS
+    return "https://duckduckgo.com/html/?q=" + q;
   }
 
   void UpdateHome(const ButtonEdges& e) {
@@ -310,7 +328,7 @@ class App {
       cv.DrawText(x, 18, kViewLabel[i], c);
       x += cv.TextWidth(kViewLabel[i]) + 36;
     }
-    cv.DrawText(cv.width() - 420, 18, "L1/R1 sections  SQUARE:bookmark  TRI:system browser", Color{90, 100, 120});
+    cv.DrawText(cv.width() - 420, 18, "L1/R1 sections  SQUARE:bookmark  TRI:reopen browser", Color{90, 100, 120});
   }
 
   void RenderHome(Canvas& cv, int y) {
@@ -320,8 +338,8 @@ class App {
     cv.DrawText(30, y + 8, t.url.empty() ? "[Cross] enter address or search..." : t.url, Color{210, 216, 226});
     y += 50;
     if (!t.has_content) {
-      cv.DrawText(20, y, "No page loaded. Only plain http:// pages are fetchable right now", Color{150, 160, 180});
-      cv.DrawText(20, y + 18, "(no TLS yet -- most real sites need https). See BLOCKERS.md.", Color{150, 160, 180});
+      cv.DrawText(20, y, "Enter a URL or search term, then press Cross", Color{150, 160, 180});
+      cv.DrawText(20, y + 18, "CHLOME opens real sites in the PS4 system browser", Color{150, 160, 180});
       return;
     }
     cv.DrawText(20, y, t.title, Color{230, 236, 245}, 1);
@@ -372,7 +390,7 @@ class App {
     y += 18;
     cv.DrawText(20, y, "Network (in-app): plain HTTP only. HTTPS not implemented.", Color{190, 198, 212});
     y += 18;
-    cv.DrawText(20, y, "Real sites + JS: press TRIANGLE to hand the URL to Sony's", Color{190, 198, 212});
+    cv.DrawText(20, y, "Real sites + JS: Cross opens the URL in Sony's", Color{190, 198, 212});
     y += 18;
     cv.DrawText(20, y, "own system browser (WebKit) -- unverified on real hardware.", Color{190, 198, 212});
     y += 18;
